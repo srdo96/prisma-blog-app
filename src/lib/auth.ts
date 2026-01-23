@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import nodemailer from "nodemailer";
+import { config } from "./config";
 import { prisma } from "./prisma";
 
 const htmlData = (VERIFICATION_URL: string) => `<!DOCTYPE html>
@@ -83,13 +84,13 @@ const transporter = nodemailer.createTransport({
     port: 587,
     secure: false, // Use true for port 465, false for port 587
     auth: {
-        user: process.env.APP_USER,
-        pass: process.env.APP_PASSWORD,
+        user: config.auth.google.appUser,
+        pass: config.auth.google.appPassword,
     },
 });
 
 export const auth = betterAuth({
-    baseURL: process.env.BETTER_AUTH_URL,
+    baseURL: config.auth.betterAuth.url,
     emailAndPassword: {
         enabled: true,
         autoSignIn: false,
@@ -118,8 +119,8 @@ export const auth = betterAuth({
         google: {
             prompt: "select_account consent",
             accessType: "offline",
-            clientId: process.env.GOOGLE_CLIENT_ID as string,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+            clientId: config.auth.google.clientId as string,
+            clientSecret: config.auth.google.clientSecret as string,
         },
     },
 
@@ -130,7 +131,7 @@ export const auth = betterAuth({
             status: { type: "string", defaultValue: "ACTIVE", required: false },
         },
     },
-    trustedOrigins: [process.env.BASE_URL!],
+    trustedOrigins: [config.app.url!],
 
     database: prismaAdapter(prisma, {
         provider: "postgresql", // or "mysql", "postgresql", ...etc

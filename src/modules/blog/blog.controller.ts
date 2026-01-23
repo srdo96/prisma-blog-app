@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { BlogStatus } from "../../../generated/prisma/enums";
 import { blogService } from "./blog.service";
 
 const createBlog = async (req: Request, res: Response) => {
@@ -17,10 +18,36 @@ const createBlog = async (req: Request, res: Response) => {
     }
 };
 
-const getAllBlogs = async (_req: Request, res: Response) => {
-    console.log(_req.user);
+const getAllBlogs = async (req: Request, res: Response) => {
     try {
-        const result = await blogService.getAllBlogs();
+        const { search } = req.query;
+        const searchString = typeof search === "string" ? search : undefined;
+
+        const tags = req.query.tags
+            ? (req.query.tags as string).split(",")
+            : [];
+
+        const isFeatured = req.query.is_featured
+            ? req.query.is_featured === "true"
+                ? true
+                : req.query.is_featured === "false"
+                  ? false
+                  : undefined
+            : undefined;
+        // console.log(isFeatured);
+
+        const status = req.query.status as BlogStatus | undefined;
+
+        const author_id = req.query.author_id as string | undefined;
+
+        const result = await blogService.getAllBlogs({
+            search: searchString,
+            tags,
+            isFeatured,
+            status,
+            author_id,
+        });
+
         res.status(200).json({ result });
     } catch (err) {
         res.status(500).json({

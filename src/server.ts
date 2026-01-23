@@ -1,7 +1,8 @@
 import app from "./app";
+import { config } from "./lib/config";
 import { prisma } from "./lib/prisma";
 
-const PORT = process.env.PORT || 5000;
+const PORT = config.app.port || 5000;
 
 async function main() {
     try {

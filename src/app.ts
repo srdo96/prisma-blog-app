@@ -3,12 +3,13 @@ import cors from "cors";
 import express, { Application } from "express";
 import { auth } from "./lib/auth";
 import { blogRouter } from "./modules/blog/blog.router";
+import { config } from "./lib/config";
 
 const app: Application = express();
 
 app.use(
     cors({
-        origin: process.env.BASE_URL || "http://localhost:4000",
+        origin: config.app.url || "http://localhost:4000",
         credentials: true,
     }),
 );
