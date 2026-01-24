@@ -1,4 +1,8 @@
-import { Blog, BlogStatus } from "../../../generated/prisma/client";
+import {
+    Blog,
+    BlogStatus,
+    CommentStatus,
+} from "../../../generated/prisma/client";
 import { BlogWhereInput } from "../../../generated/prisma/models";
 import { prisma } from "../../lib/prisma";
 
@@ -109,6 +113,24 @@ const getBlogByID = async (blogId: string) => {
 
         return await tx.blog.findUnique({
             where: { blog_id: blogId },
+            include: {
+                comments: {
+                    where: {
+                        parent_comment_id: null,
+                        status: CommentStatus.APPROVED,
+                    },
+                    include: {
+                        replies: {
+                            where: { status: CommentStatus.APPROVED },
+                            include: {
+                                replies: {
+                                    where: { status: CommentStatus.APPROVED },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
         });
     });
 };
