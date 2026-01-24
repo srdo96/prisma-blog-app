@@ -1,11 +1,14 @@
-import { fromNodeHeaders } from "better-auth/node";
-import express, { NextFunction, Request, Response, Router } from "express";
-import { blogController } from "./blog.controller";
+import express, { Router } from "express";
 import auth, { UserRole } from "../../middlewares/auth";
+import { blogController } from "./blog.controller";
 
 const router: Router = express.Router();
 
-router.post("/", auth(UserRole.USER), blogController.createBlog);
-router.get("/", auth(UserRole.USER), blogController.getAllBlogs);
+router.post(
+    "/",
+    auth(UserRole.USER, UserRole.ADMIN),
+    blogController.createBlog,
+);
+router.get("/", blogController.getAllBlogs);
 
 export const blogRouter = router;

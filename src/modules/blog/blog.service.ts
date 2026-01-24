@@ -18,12 +18,22 @@ const getAllBlogs = async ({
     isFeatured,
     status,
     author_id,
+    page,
+    limit,
+    skip,
+    sortBy,
+    sortOrder,
 }: {
     search: string | undefined;
     tags: string[] | [];
     isFeatured: boolean | undefined;
     status: BlogStatus | undefined;
     author_id: string | undefined;
+    page: number;
+    limit: number;
+    skip: number;
+    sortBy: string;
+    sortOrder: string;
 }) => {
     const andCOndition: BlogWhereInput[] = [];
     if (search) {
@@ -61,12 +71,32 @@ const getAllBlogs = async ({
     if (author_id) {
         andCOndition.push({ author_id });
     }
+    const result = await prisma.blog.findMany({
+        take: limit,
+        skip,
+        where: {
+            AND: [{ OR: andCOndition }],
+        },
+        orderBy: {
+            [sortBy]: sortOrder,
+        },
+    });
 
-    return await prisma.blog.findMany({
+    const total = await prisma.blog.count({
         where: {
             AND: [{ OR: andCOndition }],
         },
     });
+
+    return {
+        data: result,
+        pagination: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
+        },
+    };
 };
 
 export const blogService = { createBlog, getAllBlogs };

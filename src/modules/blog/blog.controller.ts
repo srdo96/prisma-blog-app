@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { BlogStatus } from "../../../generated/prisma/enums";
+import paginationSortingHelper from "../../utils/paginationSortingHelper";
 import { blogService } from "./blog.service";
 
 const createBlog = async (req: Request, res: Response) => {
@@ -40,12 +41,20 @@ const getAllBlogs = async (req: Request, res: Response) => {
 
         const author_id = req.query.author_id as string | undefined;
 
+        const { page, limit, skip, sortBy, sortOrder } =
+            paginationSortingHelper(req.query);
+
         const result = await blogService.getAllBlogs({
             search: searchString,
             tags,
             isFeatured,
             status,
             author_id,
+            page,
+            limit,
+            skip,
+            sortBy,
+            sortOrder,
         });
 
         res.status(200).json({ result });
