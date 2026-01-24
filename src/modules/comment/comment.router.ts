@@ -10,4 +10,6 @@ router.post(
     commentController.createComment,
 );
 
+router.get("/:commentId", commentController.getCommentByID);
+
 export const commentRouter = router;

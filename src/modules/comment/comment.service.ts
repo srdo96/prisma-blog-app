@@ -19,4 +19,13 @@ const createComment = async (payload: {
     return await prisma.comment.create({ data: payload });
 };
 
-export const commentService = { createComment };
+const getCommentById = async (comment_id: string) => {
+    return await prisma.comment.findUniqueOrThrow({
+        where: { comment_id },
+        include: {
+            blog: { select: { blog_id: true, title: true, author_id: true } },
+        },
+    });
+};
+
+export const commentService = { createComment, getCommentById };

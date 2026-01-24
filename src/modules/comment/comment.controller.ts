@@ -18,4 +18,18 @@ const createComment = async (req: Request, res: Response) => {
     }
 };
 
-export const commentController = { createComment };
+const getCommentByID = async (req: Request, res: Response) => {
+    try {
+        const { commentId } = req.params;
+        if (!commentId) throw new Error("Comment Id Required!");
+        const result = await commentService.getCommentById(commentId as string);
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({
+            error: "Error Occur",
+            details: error,
+        });
+    }
+};
+
+export const commentController = { createComment, getCommentByID };
