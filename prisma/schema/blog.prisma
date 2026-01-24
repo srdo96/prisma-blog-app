@@ -1,0 +1,26 @@
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Blog {
+  blog_id     String     @id @default(uuid())
+  title       String     @db.VarChar(225)
+  content     String     @db.Text
+  thumbnail   String?
+  is_featured Boolean    @default(false)
+  status      BlogStatus @default(PUBLISHED)
+  tags        String[]
+  views       Int        @default(0)
+  author_id   String // batter auth
+  created_at  DateTime   @default(now())
+  updated_at  DateTime   @updatedAt
+  comments    Comment[]
+
+  // by using @@map we can manually set the table name.
+  //  Other wise model name will be set as table name
+  @@index([author_id])
+  @@map("blogs")
+}

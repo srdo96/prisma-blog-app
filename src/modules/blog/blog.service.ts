@@ -1,8 +1,4 @@
-import {
-    Blog,
-    BlogStatus,
-    CommentStatus,
-} from "../../../generated/prisma/client";
+import { BlogStatus } from "../../../generated/prisma/enums";
 import { BlogWhereInput } from "../../../generated/prisma/models";
 import { prisma } from "../../lib/prisma";
 
