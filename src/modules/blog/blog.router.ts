@@ -18,7 +18,12 @@ router.get(
 router.patch(
     "/:blogId",
     auth(UserRole.USER, UserRole.ADMIN),
-    blogController.updatePost,
+    blogController.updateBlog,
+);
+router.delete(
+    "/:blogId",
+    auth(UserRole.USER, UserRole.ADMIN),
+    blogController.deleteBlog,
 );
 
 router.get("/:blogId", blogController.getBlogByID);

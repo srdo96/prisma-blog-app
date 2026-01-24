@@ -95,17 +95,17 @@ const getMyBlogs = async (req: Request, res: Response) => {
     }
 };
 
-const updatePost = async (req: Request, res: Response) => {
+const updateBlog = async (req: Request, res: Response) => {
     try {
         const userId = req.user?.id;
         if (!userId) throw new Error("Unauthorized! Pleas Log in!");
         const isAdmin = req.user?.role === UserRole.ADMIN;
         const { postId } = req.params;
-        const result = await blogService.updatePost(
+        const result = await blogService.updateBlog(
             postId as string,
             userId,
-            req.body,
             isAdmin,
+            req.body,
         );
         res.status(200).json(result);
     } catch (error) {
@@ -115,10 +115,30 @@ const updatePost = async (req: Request, res: Response) => {
         });
     }
 };
+const deleteBlog = async (req: Request, res: Response) => {
+    try {
+        const userId = req.user?.id;
+        if (!userId) throw new Error("Unauthorized! Pleas Log in!");
+        const isAdmin = req.user?.role === UserRole.ADMIN;
+        const { blogId } = req.params;
+        const result = await blogService.deleteBlog(
+            blogId as string,
+            userId,
+            isAdmin,
+        );
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({
+            error: "Blog delete failed",
+            details: error,
+        });
+    }
+};
 export const blogController = {
     createBlog,
     getAllBlogs,
     getBlogByID,
     getMyBlogs,
-    updatePost,
+    updateBlog,
+    deleteBlog,
 };

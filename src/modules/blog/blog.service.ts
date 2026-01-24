@@ -164,7 +164,7 @@ const getMyBlogs = async (author_id: string) => {
     return { total, data };
 };
 
-const updatePost = async (
+const updateBlog = async (
     blogId: string,
     authorId: string,
     isAdmin: boolean,
@@ -188,10 +188,35 @@ const updatePost = async (
     });
 };
 
+const deleteBlog = async (
+    blog_id: string,
+    author_id: string,
+    isAdmin: boolean,
+) => {
+    // Ensure the blog exists
+    const blog = await prisma.blog.findUnique({
+        where: { blog_id },
+        select: { author_id: true },
+    });
+    if (!blog) {
+        throw new Error("Blog not found");
+    }
+
+    // Only allow deletion if admin or author of blog
+    if (!isAdmin && blog.author_id !== author_id) {
+        throw new Error("Unauthorized user!");
+    }
+
+    return await prisma.blog.delete({
+        where: { blog_id },
+    });
+};
+
 export const blogService = {
     createBlog,
     getAllBlogs,
     getBlogByID,
     getMyBlogs,
-    updatePost,
+    updateBlog,
+    deleteBlog,
 };
