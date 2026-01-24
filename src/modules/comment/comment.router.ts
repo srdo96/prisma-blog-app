@@ -1,0 +1,13 @@
+import express, { Router } from "express";
+import auth, { UserRole } from "../../middlewares/auth";
+import { commentController } from "./comment.controller";
+
+const router: Router = express.Router();
+
+router.post(
+    "/",
+    auth(UserRole.USER, UserRole.ADMIN),
+    commentController.createComment,
+);
+
+export const commentRouter = router;
