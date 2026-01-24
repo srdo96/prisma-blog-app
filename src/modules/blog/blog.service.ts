@@ -84,6 +84,9 @@ const getAllBlogs = async ({
         orderBy: {
             [sortBy]: sortOrder,
         },
+        include: {
+            _count: { select: { comments: true } },
+        },
     });
 
     const total = await prisma.blog.count({
@@ -119,17 +122,21 @@ const getBlogByID = async (blogId: string) => {
                         parent_comment_id: null,
                         status: CommentStatus.APPROVED,
                     },
+                    orderBy: { created_at: "desc" },
                     include: {
                         replies: {
                             where: { status: CommentStatus.APPROVED },
+                            orderBy: { created_at: "asc" },
                             include: {
                                 replies: {
                                     where: { status: CommentStatus.APPROVED },
+                                    orderBy: { created_at: "asc" },
                                 },
                             },
                         },
                     },
                 },
+                _count: { select: { comments: true } },
             },
         });
     });
