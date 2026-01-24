@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { BlogStatus } from "../../../generated/prisma/enums";
+import { UserRole } from "../../middlewares/auth";
 import paginationSortingHelper from "../../utils/paginationSortingHelper";
 import { blogService } from "./blog.service";
 
@@ -93,9 +94,31 @@ const getMyBlogs = async (req: Request, res: Response) => {
         });
     }
 };
+
+const updatePost = async (req: Request, res: Response) => {
+    try {
+        const userId = req.user?.id;
+        if (!userId) throw new Error("Unauthorized! Pleas Log in!");
+        const isAdmin = req.user?.role === UserRole.ADMIN;
+        const { postId } = req.params;
+        const result = await blogService.updatePost(
+            postId as string,
+            userId,
+            req.body,
+            isAdmin,
+        );
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({
+            error: "Blog update failed",
+            details: error,
+        });
+    }
+};
 export const blogController = {
     createBlog,
     getAllBlogs,
     getBlogByID,
     getMyBlogs,
+    updatePost,
 };

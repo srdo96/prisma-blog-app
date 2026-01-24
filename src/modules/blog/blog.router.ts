@@ -15,6 +15,11 @@ router.get(
     auth(UserRole.USER, UserRole.ADMIN),
     blogController.getMyBlogs,
 );
+router.patch(
+    "/:blogId",
+    auth(UserRole.USER, UserRole.ADMIN),
+    blogController.updatePost,
+);
 
 router.get("/:blogId", blogController.getBlogByID);
 

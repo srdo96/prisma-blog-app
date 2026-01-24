@@ -143,12 +143,55 @@ const getBlogByID = async (blogId: string) => {
 };
 
 const getMyBlogs = async (author_id: string) => {
-    return await prisma.blog.findMany({
+    await prisma.user.findUniqueOrThrow({
+        where: { id: author_id, status: "ACTIVE" },
+        select: { id: true },
+    });
+    const data = await prisma.blog.findMany({
         where: { author_id },
         orderBy: {
             created_at: "desc",
         },
+        include: { _count: { select: { comments: true } } },
+    });
+    const total = await prisma.blog.count({ where: { author_id } });
+    // aggregate
+    // const totalBlogs = await prisma.blog.aggregate({
+    //     _count: { blog_id: true },
+    //     where: { author_id },
+    // });
+
+    return { total, data };
+};
+
+const updatePost = async (
+    blogId: string,
+    authorId: string,
+    isAdmin: boolean,
+    payload: Partial<Blog>,
+) => {
+    const blogData = await prisma.blog.findUniqueOrThrow({
+        where: { blog_id: blogId },
+        select: { blog_id: true, author_id: true },
+    });
+
+    if (!isAdmin && authorId !== blogData.author_id) {
+        throw new Error("Unauthorized user!");
+    }
+    if (!isAdmin) {
+        delete payload.is_featured;
+    }
+
+    return await prisma.blog.update({
+        where: { blog_id: blogData.blog_id },
+        data: payload,
     });
 };
 
-export const blogService = { createBlog, getAllBlogs, getBlogByID, getMyBlogs };
+export const blogService = {
+    createBlog,
+    getAllBlogs,
+    getBlogByID,
+    getMyBlogs,
+    updatePost,
+};
