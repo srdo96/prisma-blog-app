@@ -10,6 +10,7 @@ router.post(
     blogController.createBlog,
 );
 router.get("/", blogController.getAllBlogs);
+router.get("/stats", auth(UserRole.ADMIN), blogController.getStats);
 router.get(
     "/my-blogs",
     auth(UserRole.USER, UserRole.ADMIN),

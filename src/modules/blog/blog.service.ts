@@ -212,6 +212,65 @@ const deleteBlog = async (
     });
 };
 
+const getStats = async () => {
+    return await prisma.$transaction(async (tx) => {
+        const [
+            totalBlog,
+            totalPublishedBlog,
+            totalDraftBlog,
+            totalArchivedBlog,
+            totalComment,
+            totalApprovedComment,
+            totalRejectedComment,
+            totalUser,
+            adminCount,
+            userCount,
+            totalViews,
+        ] = await Promise.all([
+            tx.blog.count(),
+            tx.blog.count({
+                where: { status: "PUBLISHED" },
+            }),
+            tx.blog.count({
+                where: { status: "DRAFT" },
+            }),
+            tx.blog.count({
+                where: { status: "ARCHIVED" },
+            }),
+            tx.comment.count(),
+            tx.comment.count({
+                where: { status: "APPROVED" },
+            }),
+            tx.comment.count({
+                where: { status: "REJECT" },
+            }),
+            tx.user.count(),
+            tx.user.count({
+                where: { role: "ADMIN" },
+            }),
+            tx.user.count({
+                where: { role: "USER" },
+            }),
+            tx.blog.aggregate({
+                _sum: { views: true },
+            }),
+        ]);
+        return {
+            totalBlog,
+            totalPublishedBlog,
+            totalDraftBlog,
+            totalArchivedBlog,
+            totalComment,
+            totalApprovedComment,
+            totalRejectedComment,
+            totalUser,
+            adminCount,
+            userCount,
+            totalViews: totalViews._sum.views,
+        };
+    });
+};
+
 export const blogService = {
     createBlog,
     getAllBlogs,
@@ -219,4 +278,5 @@ export const blogService = {
     getMyBlogs,
     updateBlog,
     deleteBlog,
+    getStats,
 };

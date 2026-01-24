@@ -134,6 +134,17 @@ const deleteBlog = async (req: Request, res: Response) => {
         });
     }
 };
+const getStats = async (req: Request, res: Response) => {
+    try {
+        const result = await blogService.getStats();
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({
+            error: "Stats fetch failed",
+            details: error,
+        });
+    }
+};
 export const blogController = {
     createBlog,
     getAllBlogs,
@@ -141,4 +152,5 @@ export const blogController = {
     getMyBlogs,
     updateBlog,
     deleteBlog,
+    getStats,
 };
