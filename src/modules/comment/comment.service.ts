@@ -28,4 +28,17 @@ const getCommentById = async (comment_id: string) => {
     });
 };
 
-export const commentService = { createComment, getCommentById };
+const getCommentByAuthorId = async (author_id: string) => {
+    console.log(author_id);
+    return await prisma.comment.findMany({
+        where: { author_id },
+        orderBy: { created_at: "desc" },
+        include: { blog: { select: { blog_id: true, title: true } } },
+    });
+};
+
+export const commentService = {
+    createComment,
+    getCommentById,
+    getCommentByAuthorId,
+};

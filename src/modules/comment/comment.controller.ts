@@ -31,5 +31,24 @@ const getCommentByID = async (req: Request, res: Response) => {
         });
     }
 };
+const getCommentByAuthorID = async (req: Request, res: Response) => {
+    try {
+        const { authorId } = req.params;
+        if (!authorId) throw new Error("Author Id Required!");
+        const result = await commentService.getCommentByAuthorId(
+            authorId as string,
+        );
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({
+            error: "Error Occur",
+            details: error,
+        });
+    }
+};
 
-export const commentController = { createComment, getCommentByID };
+export const commentController = {
+    createComment,
+    getCommentByID,
+    getCommentByAuthorID,
+};
