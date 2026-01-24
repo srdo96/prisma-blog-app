@@ -51,9 +51,26 @@ const updateCommentById = async (
     });
 };
 
-const deleteCommentById = async (comment_id: string, userId: string) => {
-    console.log("ccc");
+const moderateCommentById = async (
+    { status }: { status: CommentStatus },
+    commentId: string,
+) => {
+    const comment = await prisma.comment.findUniqueOrThrow({
+        where: { comment_id: commentId },
+        select: { comment_id: true, status: true },
+    });
 
+    if (comment.status === status) {
+        throw new Error("Status Already Updated");
+    }
+
+    return prisma.comment.update({
+        where: { comment_id: commentId },
+        data: { status },
+    });
+};
+
+const deleteCommentById = async (comment_id: string, userId: string) => {
     return await prisma.comment.delete({
         where: {
             comment_id,
@@ -67,5 +84,6 @@ export const commentService = {
     getCommentById,
     getCommentByAuthorId,
     updateCommentById,
+    moderateCommentById,
     deleteCommentById,
 };

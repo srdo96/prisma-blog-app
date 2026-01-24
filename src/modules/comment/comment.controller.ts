@@ -69,6 +69,28 @@ const updateCommentByID = async (req: Request, res: Response) => {
     }
 };
 
+const moderateCommentByID = async (req: Request, res: Response) => {
+    try {
+        const { commentId } = req.params;
+
+        if (!commentId) throw new Error("Comment Id Required!");
+
+        const result = await commentService.moderateCommentById(
+            req.body,
+            commentId as string,
+        );
+
+        res.status(200).json(result);
+    } catch (error) {
+        const errorMessage =
+            error instanceof Error ? error.message : "Comment update failed!";
+        res.status(500).json({
+            error: errorMessage,
+            details: error,
+        });
+    }
+};
+
 const deleteCommentById = async (req: Request, res: Response) => {
     try {
         const user = req.user;
@@ -93,5 +115,6 @@ export const commentController = {
     getCommentByID,
     getCommentByAuthorID,
     updateCommentByID,
+    moderateCommentByID,
     deleteCommentById,
 };
