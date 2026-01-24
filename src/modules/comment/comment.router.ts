@@ -12,5 +12,15 @@ router.post(
 
 router.get("/author/:authorId", commentController.getCommentByAuthorID);
 router.get("/:commentId", commentController.getCommentByID);
+router.patch(
+    "/:commentId",
+    auth(UserRole.USER, UserRole.ADMIN),
+    commentController.updateCommentByID,
+);
+router.delete(
+    "/:commentId",
+    auth(UserRole.USER, UserRole.ADMIN),
+    commentController.deleteCommentById,
+);
 
 export const commentRouter = router;

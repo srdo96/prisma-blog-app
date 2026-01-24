@@ -47,8 +47,51 @@ const getCommentByAuthorID = async (req: Request, res: Response) => {
     }
 };
 
+const updateCommentByID = async (req: Request, res: Response) => {
+    try {
+        const { commentId } = req.params;
+        if (!commentId) throw new Error("Comment Id Required!");
+        const userId = req.user?.id;
+        if (!userId) throw new Error("Unauthorize User! Please login!");
+
+        const result = await commentService.updateCommentById(
+            req.body,
+            commentId as string,
+            userId,
+        );
+
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({
+            error: "Error Occur",
+            details: error,
+        });
+    }
+};
+
+const deleteCommentById = async (req: Request, res: Response) => {
+    try {
+        const user = req.user;
+        if (!user) throw new Error("Unauthorize User. Plz Login");
+        const { commentId } = req.params;
+        if (!commentId) throw new Error("Comment Id Required!");
+        const result = await commentService.deleteCommentById(
+            commentId as string,
+            user.id,
+        );
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({
+            error: "Error Occur",
+            details: error,
+        });
+    }
+};
+
 export const commentController = {
     createComment,
     getCommentByID,
     getCommentByAuthorID,
+    updateCommentByID,
+    deleteCommentById,
 };

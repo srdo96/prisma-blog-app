@@ -1,3 +1,4 @@
+import { CommentStatus } from "../../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
 
 const createComment = async (payload: {
@@ -29,7 +30,6 @@ const getCommentById = async (comment_id: string) => {
 };
 
 const getCommentByAuthorId = async (author_id: string) => {
-    console.log(author_id);
     return await prisma.comment.findMany({
         where: { author_id },
         orderBy: { created_at: "desc" },
@@ -37,8 +37,35 @@ const getCommentByAuthorId = async (author_id: string) => {
     });
 };
 
+const updateCommentById = async (
+    payload: {
+        content: string;
+        status: CommentStatus;
+    },
+    commentId: string,
+    userId: string,
+) => {
+    return prisma.comment.update({
+        where: { comment_id: commentId, author_id: userId },
+        data: payload,
+    });
+};
+
+const deleteCommentById = async (comment_id: string, userId: string) => {
+    console.log("ccc");
+
+    return await prisma.comment.delete({
+        where: {
+            comment_id,
+            author_id: userId,
+        },
+    });
+};
+
 export const commentService = {
     createComment,
     getCommentById,
     getCommentByAuthorId,
+    updateCommentById,
+    deleteCommentById,
 };

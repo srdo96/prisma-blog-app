@@ -37,9 +37,9 @@ model Comment {
   comment_id        String        @id @default(uuid())
   content           String        @db.Text
   author_id         String // batter auth
-  blog              Blog          @relation(fields: [blog_id], references: [blog_id])
+  blog              Blog          @relation(fields: [blog_id], references: [blog_id], onDelete: Cascade)
   blog_id           String
-  parent_comment    Comment?      @relation("CommentReplies", fields: [parent_comment_id], references: [comment_id])
+  parent_comment    Comment?      @relation("CommentReplies", fields: [parent_comment_id], references: [comment_id], onDelete: Cascade)
   replies           Comment[]     @relation("CommentReplies")
   parent_comment_id String?
   status            CommentStatus @default(APPROVED)
