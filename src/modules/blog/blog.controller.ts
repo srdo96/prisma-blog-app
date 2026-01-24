@@ -66,4 +66,17 @@ const getAllBlogs = async (req: Request, res: Response) => {
     }
 };
 
-export const blogController = { createBlog, getAllBlogs };
+const getBlogByID = async (req: Request, res: Response) => {
+    try {
+        const { blogId } = req.params;
+        if (!blogId) throw new Error("Blog Id Required!");
+        const result = await blogService.getBlogByID(blogId as string);
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({
+            error: "Error Occur",
+            details: error,
+        });
+    }
+};
+export const blogController = { createBlog, getAllBlogs, getBlogByID };

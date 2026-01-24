@@ -99,4 +99,18 @@ const getAllBlogs = async ({
     };
 };
 
-export const blogService = { createBlog, getAllBlogs };
+const getBlogByID = async (blogId: string) => {
+    // $transaction ensure that both query must work. if one query fails, the other query will be rolled back.
+    return await prisma.$transaction(async (tx) => {
+        await tx.blog.update({
+            where: { blog_id: blogId },
+            data: { views: { increment: 1 } },
+        });
+
+        return await tx.blog.findUnique({
+            where: { blog_id: blogId },
+        });
+    });
+};
+
+export const blogService = { createBlog, getAllBlogs, getBlogByID };

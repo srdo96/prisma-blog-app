@@ -11,4 +11,6 @@ router.post(
 );
 router.get("/", blogController.getAllBlogs);
 
+router.get("/:blogId", blogController.getBlogByID);
+
 export const blogRouter = router;
