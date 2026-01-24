@@ -10,6 +10,11 @@ router.post(
     blogController.createBlog,
 );
 router.get("/", blogController.getAllBlogs);
+router.get(
+    "/my-blogs",
+    auth(UserRole.USER, UserRole.ADMIN),
+    blogController.getMyBlogs,
+);
 
 router.get("/:blogId", blogController.getBlogByID);
 

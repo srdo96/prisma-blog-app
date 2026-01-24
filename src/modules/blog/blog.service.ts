@@ -142,4 +142,13 @@ const getBlogByID = async (blogId: string) => {
     });
 };
 
-export const blogService = { createBlog, getAllBlogs, getBlogByID };
+const getMyBlogs = async (author_id: string) => {
+    return await prisma.blog.findMany({
+        where: { author_id },
+        orderBy: {
+            created_at: "desc",
+        },
+    });
+};
+
+export const blogService = { createBlog, getAllBlogs, getBlogByID, getMyBlogs };

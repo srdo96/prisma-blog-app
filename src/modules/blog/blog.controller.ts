@@ -79,4 +79,23 @@ const getBlogByID = async (req: Request, res: Response) => {
         });
     }
 };
-export const blogController = { createBlog, getAllBlogs, getBlogByID };
+
+const getMyBlogs = async (req: Request, res: Response) => {
+    try {
+        const userId = req.user?.id;
+        if (!userId) throw new Error("Unauthorized! Pleas Log in!");
+        const result = await blogService.getMyBlogs(userId);
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({
+            error: "Blog fetch failed",
+            details: error,
+        });
+    }
+};
+export const blogController = {
+    createBlog,
+    getAllBlogs,
+    getBlogByID,
+    getMyBlogs,
+};
