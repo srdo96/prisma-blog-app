@@ -1,7 +1,11 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { commentService } from "./comment.service";
 
-const createComment = async (req: Request, res: Response) => {
+const createComment = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+) => {
     try {
         const user = req.user;
         if (!user) {
@@ -11,10 +15,7 @@ const createComment = async (req: Request, res: Response) => {
         const result = await commentService.createComment(req.body);
         res.status(201).json(result);
     } catch (err) {
-        res.status(400).json({
-            error: "Comment creation failed",
-            details: err,
-        });
+        next(err);
     }
 };
 
@@ -47,7 +48,11 @@ const getCommentByAuthorID = async (req: Request, res: Response) => {
     }
 };
 
-const updateCommentByID = async (req: Request, res: Response) => {
+const updateCommentByID = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+) => {
     try {
         const { commentId } = req.params;
         if (!commentId) throw new Error("Comment Id Required!");
@@ -62,10 +67,7 @@ const updateCommentByID = async (req: Request, res: Response) => {
 
         res.status(200).json(result);
     } catch (error) {
-        res.status(500).json({
-            error: "Error Occur",
-            details: error,
-        });
+        next(error);
     }
 };
 

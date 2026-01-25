@@ -13,7 +13,6 @@ const createBlog = async (req: Request, res: Response, next: NextFunction) => {
         const result = await blogService.createBlog(req.body, user.id);
         res.status(201).json(result);
     } catch (err) {
-        console.log(".....");
         next(err);
     }
 };
