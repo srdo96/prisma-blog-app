@@ -19,4 +19,4 @@ model Comment {
   @@index([blog_id])
   @@index([author_id])
   @@map("comments")
-} 
+}

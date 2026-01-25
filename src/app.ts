@@ -5,6 +5,7 @@ import { auth } from "./lib/auth";
 import { blogRouter } from "./modules/blog/blog.router";
 import { config } from "./lib/config";
 import { commentRouter } from "./modules/comment/comment.router";
+import errorHandler from "./middlewares/globalErrorHandler";
 
 const app: Application = express();
 
@@ -22,5 +23,6 @@ app.use("/comments", commentRouter);
 app.get("/", (_req, res) => {
     res.send("This is a Blog Application");
 });
+app.use(errorHandler);
 
 export default app;

@@ -1,10 +1,10 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { BlogStatus } from "../../../generated/prisma/enums";
 import { UserRole } from "../../middlewares/auth";
 import paginationSortingHelper from "../../utils/paginationSortingHelper";
 import { blogService } from "./blog.service";
 
-const createBlog = async (req: Request, res: Response) => {
+const createBlog = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
         if (!user) {
@@ -13,10 +13,8 @@ const createBlog = async (req: Request, res: Response) => {
         const result = await blogService.createBlog(req.body, user.id);
         res.status(201).json(result);
     } catch (err) {
-        res.status(400).json({
-            error: "Blog creation failed",
-            details: err,
-        });
+        console.log(".....");
+        next(err);
     }
 };
 
@@ -134,15 +132,12 @@ const deleteBlog = async (req: Request, res: Response) => {
         });
     }
 };
-const getStats = async (req: Request, res: Response) => {
+const getStats = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const result = await blogService.getStats();
         res.status(200).json(result);
     } catch (error) {
-        res.status(500).json({
-            error: "Stats fetch failed",
-            details: error,
-        });
+        next(error);
     }
 };
 export const blogController = {

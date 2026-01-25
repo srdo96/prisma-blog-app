@@ -100,7 +100,7 @@ export const auth = betterAuth({
         sendOnSignUp: true,
         sendVerificationEmail: async ({ user, url, token }, request) => {
             try {
-                const verificationUrl = `process.env.APP_URL/verify-email?token=${token}`;
+                const verificationUrl = `${config.app.url}/verify-email?token=${token}`;
                 const info = await transporter.sendMail({
                     from: '"Prisma Blog" <pirsmablog@ethereal.email>',
                     to: user.email,

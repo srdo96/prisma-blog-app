@@ -1,4 +1,3 @@
-
 enum BlogStatus {
   DRAFT
   PUBLISHED

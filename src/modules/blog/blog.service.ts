@@ -1,5 +1,7 @@
-import { BlogStatus } from "../../../generated/prisma/enums";
+import { Blog } from "../../../generated/prisma/client";
+import { BlogStatus, CommentStatus } from "../../../generated/prisma/enums";
 import { BlogWhereInput } from "../../../generated/prisma/models";
+
 import { prisma } from "../../lib/prisma";
 
 const createBlog = async (
